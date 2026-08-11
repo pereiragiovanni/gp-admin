@@ -69,7 +69,7 @@ group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
 
-  gem "ruby_ui", "~> 1.4", group: :development, require: false
+  gem "ruby_ui", "~> 1.6", group: :development, require: false
 end
 
 group :test do
