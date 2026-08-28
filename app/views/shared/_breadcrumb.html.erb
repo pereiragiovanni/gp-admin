@@ -1,17 +1,17 @@
 <% if @breadcrumb %>
   <% items = breadcrumbs_for(@breadcrumb) %>
-  <%= render RubyUI::Breadcrumb.new do %>
-    <%= render RubyUI::BreadcrumbList.new do %>
+  <%= Breadcrumb do %>
+    <%= BreadcrumbList do %>
       <% items.each_with_index do |item, index| %>
-        <%= render RubyUI::BreadcrumbItem.new do %>
+        <%= BreadcrumbItem do %>
           <% if item[:path] %>
-            <%= render(RubyUI::BreadcrumbLink.new(href: item[:path])) { item[:label] } %>
+            <%= BreadcrumbLink(href: item[:path]) { item[:label] } %>
           <% else %>
-            <%= render(RubyUI::BreadcrumbPage.new) { item[:label] } %>
+            <%= BreadcrumbPage { item[:label] } %>
           <% end %>
         <% end %>
         <% if index < items.size - 1 %>
-          <%= render RubyUI::BreadcrumbSeparator.new %>
+          <%= BreadcrumbSeparator() %>
         <% end %>
       <% end %>
     <% end %>

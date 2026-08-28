@@ -16,3 +16,7 @@ Rails.autoloaders.main.push_dir(
 
 # Allow using RubyUI::ComponentName instead RubyUI::ComponentName::ComponentName
 Rails.autoloaders.main.collapse(Rails.root.join("app/components/ruby_ui/*"))
+
+Rails.application.config.to_prepare do
+  Rails.autoloaders.main.eager_load_dir(Rails.root.join("app/components/ruby_ui"))
+end

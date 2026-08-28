@@ -14,3 +14,7 @@ Rails.autoloaders.main.push_dir(
 Rails.autoloaders.main.push_dir(
   Rails.root.join("app/components"), namespace: Components
 )
+
+Rails.application.config.to_prepare do
+  Rails.autoloaders.main.eager_load_dir(Rails.root.join("app/components"))
+end

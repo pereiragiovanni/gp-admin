@@ -1,0 +1,10 @@
+<% flash.each do |key, message| %>
+  <% next if message.blank? %>
+  <% variant = RubyUI::Toast.flash_variant(key) %>
+  <%= turbo_stream.append "ruby-ui-toaster" do %>
+    <%= ToastItem(variant: variant, id: "flash-#{key}") do %>
+      <%= ToastIcon(variant: variant) %>
+      <%= ToastTitle { message.to_s } %>
+    <% end %>
+  <% end %>
+<% end %>
