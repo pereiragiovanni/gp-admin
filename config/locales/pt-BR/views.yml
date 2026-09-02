@@ -78,6 +78,10 @@ pt-BR:
       edit_title: "Editar usuário"
       cancel: "Cancelar"
       save: "Salvar"
+      filters: "Filtros"
+      search: "Buscar"
+      all: "Todos"
+      clear_filters: "Limpar filtros"
 
   settings:
     edit:

@@ -1,0 +1,100 @@
+<%# locals: (user:, page:) %>
+<%= Card(class: "p-4") do %>
+  <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+    <div class="flex items-center gap-3 sm:w-64 shrink-0">
+      <div class="size-11 shrink-0 rounded-full overflow-hidden">
+        <%= image_tag avatar_src(user), alt: user.name.to_s, class: "size-11 object-cover" %>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <span class="size-2 rounded-full shrink-0 <%= user.active? ? "bg-green-500" : "bg-red-500" %>" title="<%= user.active? ? t("users.index.active") : t("users.index.inactive") %>"></span>
+          <%= CardTitle(class: "text-sm truncate") { user.name.presence || "—" } %>
+        </div>
+        <%= CardDescription(class: "truncate") { user.email_address } %>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-[140px_140px_160px] gap-x-6 gap-y-2 flex-1 text-sm text-gray-700">
+      <div>
+        <span class="text-xs text-gray-400 block"><%= t("users.index.phone") %></span>
+        <%= user.phone.presence || "—" %>
+      </div>
+      <div>
+        <span class="text-xs text-gray-400 block"><%= t("users.index.role") %></span>
+        <%= t("shared.roles.#{user.role}") %>
+      </div>
+      <div>
+        <span class="text-xs text-gray-400 block"><%= t("users.index.created_at") %></span>
+        <%= user.created_at.strftime("%d/%m/%Y %H:%M") %>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3 sm:shrink-0">
+      <%= Dialog do %>
+        <%= DialogTrigger do %>
+          <%= Button(variant: :outline, size: :sm, class: "gap-1.5") do %>
+            <%= lucide_icon "pencil", class: "size-4" %>
+            <%= t("users.index.edit") %>
+          <% end %>
+        <% end %>
+
+        <%= DialogContent do %>
+          <%= DialogHeader do %>
+            <%= DialogTitle { t("users.index.edit_title") } %>
+          <% end %>
+
+          <%= form_with model: user, url: user_path(user), method: :patch do |form| %>
+            <input type="hidden" name="page" value="<%= page %>">
+            <%= DialogMiddle do %>
+              <div class="space-y-4">
+                <div class="flex justify-center">
+                  <%= image_tag avatar_src(user), alt: user.name.to_s, class: "size-16 rounded-full object-cover" %>
+                </div>
+
+                <div class="flex items-center gap-3">
+                  <%= form.ruby_ui_switch :active, id: "user_#{user.id}_active" %>
+                  <%= form.label :active, t("users.index.active"), for: "user_#{user.id}_active", class: "text-sm font-medium text-gray-700" %>
+                </div>
+
+                <div>
+                  <%= form.label :name, t("users.index.name"), for: "user_#{user.id}_name", class: "block text-sm font-medium text-gray-700 mb-2" %>
+                  <%= form.ruby_ui_input :name, id: "user_#{user.id}_name", data: { controller: "cursor-to-end", action: "focus->cursor-to-end#toEnd" } %>
+                </div>
+
+                <div>
+                  <%= form.label :email_address, t("users.index.email"), for: "user_#{user.id}_email_address", class: "block text-sm font-medium text-gray-700 mb-2" %>
+                  <%= form.ruby_ui_input :email_address, type: :email, id: "user_#{user.id}_email_address", required: true %>
+                </div>
+
+                <div>
+                  <%= form.label :phone, t("users.index.phone"), for: "user_#{user.id}_phone", class: "block text-sm font-medium text-gray-700 mb-2" %>
+                  <%= form.ruby_ui_input :phone, type: :tel, id: "user_#{user.id}_phone", data: { controller: "input-mask", input_mask_mask_value: "(00) 00000-0000" } %>
+                </div>
+
+                <div>
+                  <%= form.label :role, t("users.index.role"), for: "user_#{user.id}_role", class: "block text-sm font-medium text-gray-700 mb-2" %>
+                  <%= Select do %>
+                    <%= SelectInput(name: "user[role]", value: user.role) %>
+                    <%= SelectTrigger(id: "user_#{user.id}_role") do %>
+                      <%= SelectValue { t("shared.roles.#{user.role}") } %>
+                    <% end %>
+                    <%= SelectContent do %>
+                      <% User.roles.keys.each do |role| %>
+                        <%= SelectItem(value: role) { t("shared.roles.#{role}") } %>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+
+            <%= DialogFooter(class: "flex justify-end gap-3") do %>
+              <%= Button(type: :button, variant: :outline, data: { action: "click->ruby-ui--dialog#dismiss" }) { t("users.index.cancel") } %>
+              <%= Button(type: :submit) { t("users.index.save") } %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

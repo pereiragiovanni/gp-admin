@@ -1,5 +1,5 @@
 <%= render "shared/flash_toasts" %>
 
 <%= turbo_stream.replace "users" do %>
-  <%= render "users/table", users: @users, page: @page, total_count: @total_count %>
+  <%= render "users/list", users: @users, page: @page, total_count: @total_count %>
 <% end %>

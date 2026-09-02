@@ -9,7 +9,7 @@
       <div class="flex flex-col lg:flex-row gap-6 lg:gap-10 items-center">
         <div class="flex flex-col items-center gap-3 shrink-0" data-controller="avatar-preview">
           <label for="user_avatar" aria-label="<%= t(".avatar_label") %>" class="relative cursor-pointer group rounded-full">
-            <%= image_tag(@user.avatar.attached? ? @user.avatar : "user.png", alt: @user.name.to_s, class: "size-48 rounded-full object-cover", data: { avatar_preview_target: "preview" }) %>
+            <%= image_tag(avatar_src(@user), alt: @user.name.to_s, class: "size-48 rounded-full object-cover", data: { avatar_preview_target: "preview" }) %>
             <span class="absolute inset-0 rounded-full bg-black/0 group-hover:bg-black/40 flex items-center justify-center transition-colors">
               <%= lucide_icon "camera", class: "size-6 text-white opacity-0 group-hover:opacity-100 transition-opacity" %>
             </span>

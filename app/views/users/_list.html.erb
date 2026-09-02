@@ -1,0 +1,14 @@
+<%# locals: (users:, page:, total_count:) %>
+<%= turbo_frame_tag "users", class: "space-y-4" do %>
+  <div class="space-y-3">
+    <% users.each do |user| %>
+      <%= render "users/card", user: user, page: page %>
+    <% end %>
+  </div>
+
+  <%= DataTablePaginationBar do %>
+    <div class="text-sm text-muted-foreground"><%= t("users.index.count", count: total_count) %></div>
+    <%= DataTablePagination(page: page, per_page: UsersController::PER_PAGE, total_count: total_count, path: users_path,
+          query: { search: params[:search], role: params[:role], active: params[:active] }.compact_blank) %>
+  <% end %>
+<% end %>

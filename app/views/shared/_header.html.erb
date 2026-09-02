@@ -1,4 +1,4 @@
-<header class="h-16 bg-white border-b border-gray-200 flex items-center gap-4 px-4 lg:px-6">
+<header class="h-16 bg-brand-gradient border-b border-gray-200 flex items-center gap-4 px-4 lg:px-6">
   <%= Sheet do %>
     <%= SheetTrigger(class: "lg:hidden -m-2 p-2 rounded-md hover:bg-gray-100 cursor-pointer") do %>
       <%= lucide_icon "menu", class: "size-6 text-gray-700" %>
@@ -6,7 +6,7 @@
 
     <%= SheetContent(side: :left, class: "p-0 w-72 flex flex-col") do %>
       <%= SheetTitle(class: "sr-only") { "Menu" } %>
-      <div class="h-16 flex items-center gap-2 px-4 border-b border-gray-200">
+      <div class="h-16 flex items-center gap-2 px-4 border-b border-gray-200 bg-brand-gradient">
         <%= image_tag "icon.png", alt: "GP Admin", class: "size-7 shrink-0" %>
         <span class="text-lg font-semibold text-gray-900 truncate">GP Admin</span>
       </div>
@@ -21,7 +21,7 @@
   <%= DropdownMenu do %>
     <%= DropdownMenuTrigger do %>
       <div class="flex items-center gap-2 cursor-pointer">
-        <%= image_tag(Current.user.avatar.attached? ? Current.user.avatar : "user.png", alt: Current.user.name.to_s, class: "size-8 rounded-full object-cover") %>
+        <%= image_tag(avatar_src(Current.user), alt: Current.user.name.to_s, class: "size-8 rounded-full object-cover") %>
         <div class="text-left">
           <div class="text-sm font-medium text-gray-700"><%= Current.user.name.presence || Current.user.email_address %></div>
           <div class="text-xs text-gray-400"><%= t("shared.roles.#{Current.user.role}") %></div>

@@ -2,27 +2,23 @@ class UsersController < ApplicationController
   PER_PAGE = 10
 
   before_action :require_admin!
+  before_action :load_user, only: %i[update]
 
   def index
     @breadcrumb = :users
     @page = [ params[:page].to_i, 1 ].max
-    @total_count = User.count
-
-    @users = User.order(:name).limit(PER_PAGE).offset((@page - 1) * PER_PAGE)
+    load_users
   end
 
   def update
-    user = User.find(params[:id])
-
-    if user.update(user_params)
+    if @user.update(user_params)
       flash.now[:notice] = t("flash.users.updated")
     else
-      flash.now[:alert] = user.errors.full_messages.to_sentence
+      flash.now[:alert] = @user.errors.full_messages.to_sentence
     end
 
     @page = [ params[:page].to_i, 1 ].max
-    @total_count = User.count
-    @users = User.order(:name).limit(PER_PAGE).offset((@page - 1) * PER_PAGE)
+    load_users
 
     respond_to do |format|
       format.turbo_stream
@@ -33,5 +29,19 @@ class UsersController < ApplicationController
   private
     def user_params
       params.expect(user: [ :name, :email_address, :phone, :role, :active ])
+    end
+
+    def load_user
+      @user = User.find(params[:id])
+    end
+
+    def load_users
+      scope = filtered_users
+      @total_count = scope.count
+      @users = scope.with_attached_avatar.order(:name).limit(PER_PAGE).offset((@page - 1) * PER_PAGE)
+    end
+
+    def filtered_users
+      User.search(params[:search]).filter_by_role(params[:role]).filter_by_active(params[:active])
     end
 end

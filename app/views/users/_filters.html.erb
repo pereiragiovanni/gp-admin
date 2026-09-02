@@ -1,0 +1,54 @@
+<%= form_with url: users_path, method: :get, data: { controller: "filters", turbo_frame: "users" }, class: "rounded-lg border border-gray-200 bg-white p-4" do %>
+  <h2 class="text-sm font-semibold text-gray-900 mb-3"><%= t("users.index.filters") %></h2>
+
+  <div class="flex flex-wrap items-end gap-3">
+    <div class="flex-1 min-w-48">
+      <%= label_tag :search, t("users.index.search"), class: "block text-xs text-gray-500 mb-1" %>
+      <%= Input(type: :search, id: "search", name: "search", value: params[:search], placeholder: "Nome ou e-mail...",
+            data: { action: "input->filters#submit", filters_delay_value: 300 }) %>
+    </div>
+
+    <div class="w-40">
+      <%= label_tag :role_filter, t("users.index.role"), class: "block text-xs text-gray-500 mb-1" %>
+      <%= Select do %>
+        <%= SelectInput(name: "role", value: params[:role], data: { action: "change->filters#submit" }) %>
+        <%= SelectTrigger(id: "role_filter") do %>
+          <%= SelectValue { params[:role].present? ? t("shared.roles.#{params[:role]}") : t("users.index.all") } %>
+        <% end %>
+        <%= SelectContent do %>
+          <%= SelectItem(value: "") { t("users.index.all") } %>
+          <% User.roles.keys.each do |role| %>
+            <%= SelectItem(value: role) { t("shared.roles.#{role}") } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="w-40">
+      <%= label_tag :active_filter, t("users.index.status"), class: "block text-xs text-gray-500 mb-1" %>
+      <% active_label = case params[:active]
+         when "true" then t("users.index.active")
+         when "false" then t("users.index.inactive")
+         else t("users.index.all")
+         end %>
+      <%= Select do %>
+        <%= SelectInput(name: "active", value: params[:active], data: { action: "change->filters#submit" }) %>
+        <%= SelectTrigger(id: "active_filter") do %>
+          <%= SelectValue { active_label } %>
+        <% end %>
+        <%= SelectContent do %>
+          <%= SelectItem(value: "") { t("users.index.all") } %>
+          <%= SelectItem(value: "true") { t("users.index.active") } %>
+          <%= SelectItem(value: "false") { t("users.index.inactive") } %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <% if params[:search].present? || params[:role].present? || params[:active].present? %>
+      <%= Button(type: :button, variant: :outline, size: :sm, class: "gap-1.5", data: { action: "click->filters#clear" }) do %>
+        <%= lucide_icon "x", class: "size-4" %>
+        <%= t("users.index.clear_filters") %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

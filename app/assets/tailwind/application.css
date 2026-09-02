@@ -93,6 +93,10 @@
   --color-success-foreground: var(--success-foreground);
 }
 
+@utility bg-brand-gradient {
+  background: linear-gradient(to bottom, #f4f6fb 0px, #ffffff 220px);
+}
+
 /* Container settings */
 @utility container {
   margin-inline: auto;
