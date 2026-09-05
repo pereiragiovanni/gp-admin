@@ -39,6 +39,26 @@ Estabelecido em `users` — usar como referência pra qualquer listagem nova (o 
 
 `avatar_src(user)` (`app/helpers/avatar_helper.rb`) — nunca usa ícone genérico nem imagem estática de fallback. Sem foto anexada, gera um SVG (inicial do nome + cor consistente por usuário, estilo Gmail) e devolve como data URI, usável em qualquer `image_tag`. Sempre retorna algo utilizável como `src=` de uma tag `<img>` de verdade — importante porque a tela de settings troca `img.src` via JS ao trocar de foto (`avatar_preview_controller.js`), então o fallback não pode ser uma `<div>`.
 
+## Migrations
+
+`active` (quando a tabela tiver) sempre é a primeira coluna declarada em `create_table`, antes de `name`/`slug`/qualquer outra — é o padrão do Giovanni pra toda tabela nova.
+
+## Ação de deletar (destroy)
+
+Usa `link_to path, data: { turbo_method: :delete, turbo_confirm: "..." }`, nunca `button_to`. `Button` (RubyUI) sempre renderiza `<button>` — colocar ele dentro do bloco de um `button_to` gera `<button>` dentro de `<button>` (HTML inválido, quebra o clique/confirm). `data-turbo-method`/`data-turbo-confirm` funcionam em cima de link (`<a href>`), que é o que o Turbo intercepta — não precisa de form nem de `button_to`. Padrão já usado no logout (`DropdownMenuItem(href: ..., data_turbo_method: "delete")`).
+
+## Caixa de confirmação (`data-turbo-confirm`)
+
+Não usa o `confirm()` nativo do navegador (feio, sem estilo). `app/javascript/turbo_confirm.js` sobrescreve `Turbo.config.forms.confirm` **uma vez, globalmente** — qualquer `data: { turbo_confirm: "..." }` do sistema inteiro (existente ou futuro) já usa o modal estilizado automaticamente, sem precisar tocar em cada link. Não confundir com `AlertDialog` do RubyUI (que exige declarar Trigger/Content manualmente em cada lugar) — a solução aqui é no nível do Turbo, não um componente por uso.
+
+## Switch (toggle) — cor não segue `--primary`
+
+`app/components/ruby_ui/switch/switch.rb` usa `has-checked:bg-green-500` (não `bg-primary` como vem por padrão da gem). "Ligado/desligado" é convenção universal de UX (verde = on, cinza = off) — diferente de botão/link/badge, que fazem sentido seguir a cor de marca. Vale pra qualquer switch do sistema, não só o campo `active`.
+
+## Linha de conexão da árvore no submenu da sidebar
+
+`app/views/shared/_nav_items.html.erb` — cada item filho desenha **só o pedaço da linha que é dele** (metade de cima sempre, metade de baixo só se não for o último item), em vez de 1 linha "tronco" compartilhada com fim em pixel fixo (`bottom-4` chutado). Isso fecha certinho não importa quantos itens o submenu tenha — o chute em pixel só funciona por acaso pra uma quantidade específica de itens.
+
 ## Banco de dados
 
 **Nunca** rodar migration, `db:migrate`, `db:rollback`, `db:reset`, alterar `schema.rb` ou mexer em dado direto no banco sem confirmação explícita do Giovanni antes.
