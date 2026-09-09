@@ -20,7 +20,7 @@
   </div>
 
   <div class="my-5">
-    <%= form.ruby_ui_input :phone, type: :tel, autocomplete: "tel", placeholder: t(".phone_placeholder"), data: { controller: "input-mask", input_mask_mask_value: "(00) 00000-0000" } %>
+    <%= form.ruby_ui_input :phone, type: :tel, autocomplete: "tel", placeholder: t(".phone_placeholder"), data: { controller: "ruby-ui--masked-input", maska: "(##) #####-####" } %>
   </div>
 
   <div class="my-5">

@@ -14,6 +14,10 @@ Componentes que renderizam a partir do **retorno** do bloco (não do efeito cola
 
 `label_tag`/`f.label` em vez de `<label>`, `link_to` em vez de `<a href>`, `form_with` em vez de `<form>`, `button_to`/`f.submit` em vez de `<button>` de submit manual, etc. Mesma lógica da Regra #1: o framework já resolve isso (helper de `for=`/`id=` corretos, CSRF token, sanitização) — só escreve tag HTML pura quando não existe helper Rails equivalente pro que está sendo feito.
 
+## Regra #3: nunca fazer query em view
+
+`Model.find`, `Model.order.each`, `Model.where`... nada disso na view — view é só pra mostrar. Toda query mora no controller, populada em `@` (ex: `@categories = Category.order(:name)` num `before_action`), a view só itera/lê o que já veio pronto.
+
 ## Estilo de código
 
 - Pensar como dev sênior: considerar trade-off de arquitetura, evitar solução ingênua — mas também evitar over-engineering (YAGNI). Resolver o problema de hoje, não o hipotético de amanhã.
@@ -31,6 +35,8 @@ Estabelecido em `users` — usar como referência pra qualquer listagem nova (o 
 - **Filtros**: card com título ("Filtros") + campos `Input`/`Select` do RubyUI, form GET, auto-submit via `app/javascript/controllers/filters_controller.js` (Stimulus compartilhado — não escrever JS de filtro novo, reusar esse).
 - **Query de filtro**: cada campo filtrável vira um scope no model, que se auto-desliga quando o valor está em branco (`if x.present?` dentro do scope) — Rails ignora a condição e mantém a chain se o scope retornar `nil`. Controller só encadeia: `User.search(...).filter_by_role(...).filter_by_active(...)`, sem nenhum `if` visível no controller.
 - **`before_action :load_user`** (ou equivalente) pra ações que operam num registro específico (`update`, `destroy`...) — não repete `Model.find(params[:id])` dentro de cada action.
+- **Carregar a lista pra re-renderizar é chamada manual no fim de cada action, não callback**: `index` calcula `@page` a partir de `params[:page]` e chama `load_users`; `create`/`update`/`destroy` fazem o mesmo (com `@page = 1` em `create`, já que sempre volta pro início) antes do `respond_to`. Não dá pra usar `after_action` aqui — ele roda **depois** que a action já renderizou (implícito ou via `respond_to`), então uma variável de instância setada nele nunca chega na view daquele mesmo request (`undefined method 'each' for nil`). A repetição de `@page = ...` + `load_users` em cada action é o preço de manter o dado disponível a tempo do render.
+- **`*_params` (strong params) sempre por último** nos métodos privados do controller — depois de `load_*`/`filtered_*`.
 - **Paginação**: `DataTablePagination`/`DataTablePaginationBar` (RubyUI), sempre passando `query:` com os filtros ativos — senão perde o filtro ao trocar de página.
 - **Selects com `params[...]` sem model**: sempre passar `selected:` explícito (o helper `f.select`/o `SelectValue` não infere sozinho o valor atual a partir da URL).
 - **Placeholder de campo**: escreve o texto direto no componente (`placeholder: "..."`), não passa por i18n — é texto instrutivo, não conteúdo central da tela.
@@ -41,7 +47,7 @@ Estabelecido em `users` — usar como referência pra qualquer listagem nova (o 
 
 ## Migrations
 
-`active` (quando a tabela tiver) sempre é a primeira coluna declarada em `create_table`, antes de `name`/`slug`/qualquer outra — é o padrão do Giovanni pra toda tabela nova.
+Ordem das colunas em `create_table`: **FK (`references`) primeiro**, depois `active` (quando a tabela tiver), depois `name`/`slug`/qualquer outra — é o padrão do Giovanni pra toda tabela nova.
 
 ## Ação de deletar (destroy)
 

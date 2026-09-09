@@ -27,10 +27,6 @@ class UsersController < ApplicationController
   end
 
   private
-    def user_params
-      params.expect(user: [ :name, :email_address, :phone, :role, :active ])
-    end
-
     def load_user
       @user = User.find(params[:id])
     end
@@ -43,5 +39,9 @@ class UsersController < ApplicationController
 
     def filtered_users
       User.search(params[:search]).filter_by_role(params[:role]).filter_by_active(params[:active])
+    end
+
+    def user_params
+      params.expect(user: [ :name, :email_address, :phone, :role, :active ])
     end
 end
